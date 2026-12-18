@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sua história com o dinheiro</title>
+<meta name="claude:search" content="Questionário de uma pergunta por tela para coletar histórias reais sobre dinheiro, impulso e esquecimento para um livro de finanças. Barra de progresso com um relógio, cartões grandes de opção e campos para contar cenas. Fundo azul-marinho com detalhes âmbar.">
+<meta name="description" content="Conte sua história com o dinheiro para o livro Entre o Tic e o Tac.">
+<meta property="og:title" content="Sua história com o dinheiro">
+<meta property="og:description" content="Perguntas para o livro Entre o Tic e o Tac. Leva de 10 a 20 minutos.">
+<meta property="og:image" content="https://entreoticeotac.com.br/capa.jpg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14213d;--deep:#0c1526;--card:rgba(255,255,255,.05);--line:#33456c;--ink:#eef1f7;--mute:#b9c2d6;--amber:#e0a21a;--amber2:#f3c14b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#1d2f55 0%,var(--bg) 45%,var(--deep) 100%) fixed;color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(12,21,38,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(51,69,108,.6)}
+.hd{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.hd svg{flex:none}
+.hd b{font:400 17px/1 "DM Serif Display",Georgia,serif;white-space:nowrap}
+.hd b span{color:var(--amber)}
+.bar{flex:1;height:8px;border-radius:9px;background:#22335a;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--amber2));border-radius:9px;transition:width .5s ease}
+.pc{font-size:14px;color:var(--mute);width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+#hand{transform-origin:16px 16px;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+main{max-width:560px;margin:0 auto;padding:24px 18px calc(120px + env(safe-area-inset-bottom))}
+.screen{display:none}
+.screen.on{display:block;animation:in .45s cubic-bezier(.2,.8,.2,1)}
+.screen.on.back{animation-name:inb}
+@keyframes in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inb{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.kick{font-size:14px;font-weight:600;color:var(--amber);margin:0 0 8px}
+h1,h2{font:400 clamp(28px,7.4vw,38px)/1.1 "DM Serif Display",Georgia,serif;margin:0 0 10px}
+.help{color:var(--mute);margin:0 0 20px}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt span{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:600;transition:border-color .15s,background .15s,transform .1s}
+.opt span::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #6d7ea3;transition:.15s}
+.opt input[type=checkbox]+span::before{border-radius:6px}
+.opt input:checked+span{border-color:var(--amber);background:rgba(224,162,26,.14)}
+.opt input:checked+span::before{background:var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%2314213d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--amber)}
+.opt:active span{transform:scale(.985)}
+.opt input:focus-visible+span{outline:3px solid var(--amber);outline-offset:2px}
+.opt.grid2{display:block}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt span em{font-style:normal;font-weight:400;color:var(--mute);display:block;font-size:15px}
+.opt span div{display:block}
+input[type=text],input[type=email],textarea{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;outline:none;transition:border-color .15s}
+input:focus,textarea:focus{border-color:var(--amber)}
+textarea{min-height:190px;resize:vertical;line-height:1.5}
+.other{margin-top:10px;display:none}
+.other.on{display:block}
+.mic{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px;color:var(--mute)}
+.mic svg{flex:none;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 16px}
+.tags span{font-size:14px;padding:4px 10px;border-radius:20px;background:#22335a;color:var(--ink)}
+.cover{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;margin-bottom:22px}
+.cover img{width:120px;height:auto;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.5);transform:rotate(-3deg)}
+.steps{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.steps li svg{flex:none;margin-top:3px}
+.sec{text-align:center;padding-top:6vh}
+.sec .big{font:400 clamp(64px,20vw,96px)/1 "DM Serif Display",Georgia,serif;color:var(--amber);margin:14px 0 4px}
+.sec h2{margin-bottom:12px}
+.sec .help{max-width:26em;margin:0 auto 18px}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:22px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#2a3d66}
+.dots i.d{background:var(--amber)}
+.err{color:#ff9b7a;font-size:15px;margin-top:10px;min-height:1em}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(12,21,38,.98) 60%,rgba(12,21,38,0))}
+.nv{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
+button{font:inherit;cursor:pointer;border:0}
+.bk{flex:none;width:56px;height:56px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-size:22px}
+.go{flex:1;height:56px;border-radius:16px;background:var(--amber);color:#14213d;font-weight:700;font-size:18px;box-shadow:0 4px 0 #a8770c;transition:transform .08s,box-shadow .08s}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #a8770c}
+.go:disabled{opacity:.5}
+button:focus-visible{outline:3px solid var(--amber2);outline-offset:3px}
+.skip{display:block;margin:14px auto 0;background:none;color:var(--mute);text-decoration:underline;font-size:15px;min-height:44px}
+.hp{position:absolute;left:-9999px}
+.done{text-align:center;padding-top:4vh}
+.done svg{margin:0 auto 10px;display:block}
+.card{margin-top:22px;padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left}
+.card a{color:var(--amber2)}
+.share{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.share button,.share a{flex:1 1 160px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--ink);font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 12px}
+.demo{position:fixed;top:calc(64px + env(safe-area-inset-top));right:10px;z-index:6;font-size:13px;padding:4px 10px;border-radius:20px;background:#4b2a10;color:#ffd79a;border:1px solid #8a5a1a}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;background:#f3f5fa;color:#14213d;padding:10px 16px;border-radius:12px;font-weight:600;transition:.3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:8}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hd">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="#0c1526" stroke="#e0a21a" stroke-width="2"/><g stroke="#6d7ea3" stroke-width="1.5"><path d="M16 4.5v2.5M27.5 16H25M16 27.5V25M4.5 16H7"/></g><path d="M16 16V10" stroke="#eef1f7" stroke-width="2" stroke-linecap="round"/><path id="hand" d="M16 16V6.5" stroke="#e0a21a" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="16" r="2" fill="#e0a21a"/></svg>
+<b>Entre o Tic e <span>o Tac</span></b>
+<div class="bar" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
+<span class="pc" id="pc">0%</span>
+</div></header>
+<div class="demo" id="demo" hidden>Prévia: nada é enviado</div>
+<main id="app"><noscript>Esta página precisa de JavaScript. Use o <a href="https://docs.google.com/forms/d/e/1FAIpQLSej3rNtWtyUpjINeV0WDwjCMKZaqkE1D81CrNmV0OklSTQC3A/viewform">formulário simples</a>.</noscript></main>
+<input class="hp" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<nav><div class="nv"><button class="bk" id="bk" aria-label="Voltar">&#8592;</button><button class="go" id="go">Começar</button></div></nav>
+<div class="toast" id="toast" role="status"></div>
+<canvas id="conf"></canvas>
+<script>
+{
+// ---------- CONFIG ----------
+const FORM_ID='1FAIpQLSej3rNtWtyUpjINeV0WDwjCMKZaqkE1D81CrNmV0OklSTQC3A';
+const POST_URL='https://docs.google.com/forms/d/e/'+FORM_ID+'/formResponse';
+const FALLBACK='https://docs.google.com/forms/d/e/'+FORM_ID+'/viewform';
+const SITE='https://entreoticeotac.com.br';
+const LIVE=/(^|\.)entreoticeotac\.com\.br$|github\.io$|^localhost$/.test(location.hostname);
+const KEY='tictac-historia-v1';
+
+const MIC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e0a21a" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const TIP='<div class="mic">'+MIC+'<span>Prefere falar? Toque no microfone do teclado do celular e conte do seu jeito. Cenas, valores aproximados e o que você sentiu valem mais do que respostas certinhas.</span></div>';
+
+// Each step: id, type, entry (Google Form field), etc.
+const S=[
+ {t:'intro'},
+ {t:'text',id:'nome',e:'1342820157',q:'Para começar, como você se chama?',h:'Só para o Luiz saber quem respondeu. Não vai para o livro sem a sua permissão.',req:1,ph:'Seu nome'},
+ {t:'email',id:'email',e:'1581418832',q:'Quer receber o trecho antes de publicar?',h:'Deixe seu e-mail e o Luiz te mostra como a sua história ficou. É opcional.',ph:'voce@email.com'},
+ {t:'radio',id:'aparecer',e:'1570397593',q:'Se a sua história for usada, como você prefere aparecer?',req:1,o:[['Com nome trocado','Ninguém vai saber que é você'],['Com meu primeiro nome','Do jeito que você contar'],['Só como dado geral, sem história','Suas respostas entram só nas contas e tendências']]},
+ {t:'consent',id:'aut',e:'676061878',q:'Combinado?',v:'Autorizo o uso das minhas respostas no livro, adaptadas e sem dados que me identifiquem. Sei que o Luiz vai me mostrar o trecho antes de publicar e que posso desistir a qualquer momento.',req:1},
+ {t:'sec',n:1,q:'Sobre você',h:'Quatro perguntas rápidas, só de tocar.'},
+ {t:'radio',id:'idade',e:'99036816',q:'Qual é a sua idade?',two:1,o:['18 a 24','25 a 34','35 a 44','45 ou mais']},
+ {t:'radio',id:'tdah',e:'221881636',q:'E o TDAH?',o:['Tenho diagnóstico','Em investigação','Suspeito que tenho','Não tenho']},
+ {t:'check',id:'paga',e:'727776997',q:'Como você mais paga as coisas hoje?',h:'Marque quantas quiser.',o:['Pix','Cartão de crédito','Cartão de débito','Celular ou relógio por aproximação','Boleto']},
+ {t:'radio',id:'curso',e:'569240391',q:'Você fez o curso de finanças com o Luiz?',two:1,o:['Sim','Não']},
+ {t:'sec',n:2,q:'Onde o dinheiro escapa',h:'Aqueles gastos que, quando você vê, já foram.'},
+ {t:'check',id:'escapa',e:'2002286728',q:'Quais destes acontecem com você?',h:'Marque quantas quiser.',other:1,o:['Pix por impulso','Delivery','Compras online à noite','Assinaturas esquecidas','Parcelamentos que se acumulam','Apostas online','Juros e multas por esquecer de pagar','Emprestar ou ajudar sem planejar','Hobby que virou obsessão','Promoções e frete grátis']},
+ {t:'long',id:'pesa',e:'1858571238',q:'Qual deles pesa mais no seu bolso, e por quê?',h:'Se souber, diga um valor aproximado por mês.',tags:'escapa'},
+ {t:'sec',n:3,q:'Suas histórias',h:'Esta é a parte que mais ajuda o livro. Escolha pelo menos uma cena para contar.'},
+ {t:'pick',id:'cenas',q:'Quais cenas você quer contar?',h:'Escolha uma ou mais. As outras a gente pula.',o:[['s1','O segundo antes de pagar','Uma compra ou Pix por impulso'],['s2','O esquecimento que custou caro','Conta, prazo ou assinatura esquecida'],['s3','Abrir a fatura ou o extrato','O que você sente na hora de olhar'],['s4','Hiperfoco','Algo que virou obsessão e levou dinheiro junto']]},
+ {t:'long',id:'s1',e:'337089834',pick:'s1',q:'O segundo antes de pagar',h:'Uma compra ou um Pix que você fez, ou quase fez, por impulso. Onde você estava, quanto foi e o que passou pela sua cabeça antes de confirmar?'},
+ {t:'long',id:'s2',e:'1448180180',pick:'s2',q:'O esquecimento que custou caro',h:'Uma conta, prazo, renovação ou assinatura que você esqueceu. Quanto custou e como descobriu?'},
+ {t:'long',id:'s3',e:'1228926220',pick:'s3',q:'Abrir a fatura ou o extrato',h:'O que você sente quando vai olhar? Conte uma vez que marcou.'},
+ {t:'long',id:'s4',e:'2086923705',pick:'s4',q:'Hiperfoco',h:'Algo que virou obsessão por um tempo e levou dinheiro junto. O que sobrou disso hoje?'},
+ {t:'sec',n:4,q:'O que funcionou',h:'O que o banco ou você mesmo faz hoje para o dinheiro não escapar.'},
+ {t:'check',id:'usa',e:'549440797',q:'Quais destes você usa?',h:'Marque quantas quiser.',o:['Débito automático','Pagamento agendado','Aplicação programada','Caixinhas ou objetivos no app','Aviso de cada compra no celular','Limite de Pix','Cartão virtual','Bloqueio do cartão no app','Conta separada para o dia a dia','Nenhum ainda']},
+ {t:'long',id:'mudanca',e:'1184229177',q:'Uma mudança que funcionou de verdade',h:'O que você passou a fazer, quando começou e o que mudou no seu mês.'},
+ {t:'long',id:'abandonou',e:'1769705650',q:'Algo que você tentou e abandonou',h:'Planilha, aplicativo, regra, desafio... Por que não durou?'},
+ {t:'long',id:'recomecar',e:'1413840952',q:'Recomeçar depois de um mês ruim',h:'Como você volta para o eixo quando tudo sai do plano? O que ajuda e o que atrapalha?'},
+ {t:'sec',n:5,q:'Energia e recompensa',h:'Tem dia que a cabeça está a mil, tem dia que está no zero.'},
+ {t:'long',id:'energia',e:'1824169640',q:'Dias de energia alta e dias de energia baixa',h:'Como muda a sua relação com o dinheiro em cada um? Em qual você gasta mais?'},
+ {t:'long',id:'recomp',e:'335203885',q:'Uma recompensa que funciona para você',h:'Quando você cumpre algo com o dinheiro, o que te dá vontade de continuar?'},
+ {t:'long',id:'frase',e:'2017041695',q:'Uma frase para quem está começando',h:'Se pudesse dizer uma frase para alguém que está começando a organizar o dinheiro agora, qual seria?',short:1},
+ {t:'sec',n:6,q:'Sobre o livro',h:'Última parte. Sua opinião ajuda a fazer um livro que sirva de verdade.'},
+ {t:'long',id:'quer',e:'2004769888',q:'O que você gostaria de encontrar num livro sobre dinheiro para mentes aceleradas?',short:1},
+ {t:'long',id:'largar',e:'1014023693',q:'E o que faria você largar um livro desses na página 10?',short:1},
+ {t:'radio',id:'beta',e:'1714859027',q:'Quer ler uma versão antes do lançamento e dar sua opinião?',o:['Quero','Talvez','Não agora']},
+ {t:'radio',id:'conversa',e:'1449898472',q:'Topa uma conversa rápida por áudio ou chamada para aprofundar sua história?',o:['Topo','Prefiro só por escrito']},
+ {t:'text',id:'contato',e:'958226195',q:'Qual o melhor contato para essa conversa?',h:'E-mail ou telefone, como preferir. O Luiz entra em contato.',ph:'Seu contato',only:a=>a.conversa==='Topo'},
+ {t:'check',id:'indica',e:'237856136',q:'Com quem você indicaria o livro?',o:['Amigos','Família','Colegas de trabalho','Grupos de TDAH','Minhas redes sociais','Ainda não sei']},
+ {t:'send'},
+ {t:'done'}
+];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let A={},cur=0,sent=false;
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&!d.sent){A=d.a||{};cur=d.i||0}}catch(e){}
+const h=self.claude?.hot;
+if(h&&h.data&&h.data.a){A=h.data.a;cur=h.data.i||0}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({a:A,i:cur,sent}))}catch(e){}};
+h?.snapshot?.(()=>({a:A,i:cur}));
+
+const visible=s=>{
+ if(s.pick)return (A.cenas||[]).includes(s.pick);
+ if(s.only)return s.only(A);
+ return true;
+};
+const flow=()=>S.map((s,i)=>i).filter(i=>visible(S[i]));
+
+function optHTML(s){
+ const type=s.t==='radio'?'radio':'checkbox';
+ const val=A[s.id];
+ const items=s.o.map((o,k)=>{
+  const [v,sub]=Array.isArray(o)?[o[0],o[1]]:[o,''];
+  const on=type==='radio'?val===v:(val||[]).includes(v);
+  return `<label class="opt"><input type="${type}" name="${s.id}" id="${s.id}-${k}" value="${esc(v)}"${on?' checked':''}><span><div>${esc(v)}${sub?`<em>${esc(sub)}</em>`:''}</div></span></label>`;
+ }).join('');
+ let other='';
+ if(s.other){
+  const on=(val||[]).includes('__other__');
+  other=`<label class="opt"><input type="checkbox" name="${s.id}" id="${s.id}-o" value="__other__"${on?' checked':''}><span><div>Outro</div></span></label><input type="text" class="other${on?' on':''}" id="${s.id}-ot" placeholder="Qual?" value="${esc(A[s.id+'_o']||'')}">`;
+ }
+ return `<div class="opts${s.two?' two':''}">${items}${other}</div>`;
+}
+
+function render(dir){
+ const s=S[cur],f=flow(),pos=f.indexOf(cur);
+ const qs=f.filter(i=>!['intro','sec','send','done'].includes(S[i].t));
+ const answered=qs.filter(i=>i<cur).length;
+ const p=s.t==='done'?100:Math.round(answered/qs.length*100);
+ $('fill').style.width=p+'%';$('pc').textContent=p+'%';
+ document.querySelector('.bar').setAttribute('aria-valuenow',p);
+ $('hand').style.transform=`rotate(${p*3.6}deg)`;
+ let html='';
+ const kick=()=>{const sec=S.slice(0,cur).reverse().find(x=>x.t==='sec');return sec?`<p class="kick">Parte ${sec.n} de 6 · ${esc(sec.q)}</p>`:''};
+ if(s.t==='intro'){
+  html=`<div class="cover"><img src="capa.jpg" alt="Capa do livro Entre o Tic e o Tac" width="360" height="513"><div><p class="kick">Para o livro Entre o Tic e o Tac</p><h1>Sua história com o dinheiro</h1></div></div>
+  <p class="help">O Luiz está escrevendo um livro de finanças para mentes aceleradas, e as melhores lições vêm de cenas reais. Aqui você conta as suas, uma pergunta por vez.</p>
+  <ul class="steps">
+  <li>${clock(0)}<span><b>10 a 20 minutos.</b> Dá para pular o que não quiser responder.</span></li>
+  <li>${MIC}<span><b>Pode falar em vez de digitar.</b> Use o microfone do teclado do celular.</span></li>
+  <li>${lock()}<span><b>Você decide como aparece.</b> Nada vai para o livro sem você ver antes.</span></li>
+  </ul>
+  ${Object.keys(A).length&&cur===0&&A.nome?`<p class="help">Você já tinha começado. Suas respostas foram guardadas neste aparelho.</p>`:''}`;
+ }else if(s.t==='sec'){
+  const dots=[1,2,3,4,5,6].map(n=>`<i class="${n<=s.n?'d':''}"></i>`).join('');
+  html=`<div class="sec">${clock(s.n)}<p class="kick">Parte ${s.n} de 6</p><h2>${esc(s.q)}</h2><p class="help">${esc(s.h)}</p><div class="dots">${dots}</div></div>`;
+ }else if(s.t==='text'||s.t==='email'){
+  html=`${kick()}<h2><label for="f-${s.id}">${esc(s.q)}</label></h2>${s.h?`<p class="help">${esc(s.h)}</p>`:''}<input type="${s.t==='email'?'email':'text'}" id="f-${s.id}" placeholder="${esc(s.ph||'')}" value="${esc(A[s.id]||'')}" autocomplete="${s.id==='nome'?'given-name':s.t==='email'?'email':'off'}"${s.t==='email'?' inputmode="email"':''}><div class="err" id="err"></div>`;
+ }else if(s.t==='long'){
+  const tags=s.tags?(A[s.tags]||[]).filter(x=>x!=='__other__').concat(A[s.tags+'_o']?[A[s.tags+'_o']]:[]):[];
+  html=`${kick()}<h2><label for="f-${s.id}">${esc(s.q)}</label></h2>${s.h?`<p class="help">${esc(s.h)}</p>`:''}${tags.length?`<div class="tags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<textarea id="f-${s.id}" placeholder="Escreva ou dite aqui"${s.short?' style="min-height:120px"':''}>${esc(A[s.id]||'')}</textarea>${s.short?'':TIP}<div class="err" id="err"></div>`;
+ }else if(s.t==='radio'||s.t==='check'){
+  html=`${kick()}<h2>${esc(s.q)}</h2>${s.h?`<p class="help">${esc(s.h)}</p>`:'<p class="help"></p>'}${optHTML(s)}<div class="err" id="err"></div>`;
+ }else if(s.t==='pick'){
+  const sel=A.cenas||[];
+  html=`${kick()}<h2>${esc(s.q)}</h2><p class="help">${esc(s.h)}</p><div class="opts">${s.o.map(([v,t,sub])=>`<label class="opt"><input type="checkbox" name="cenas" id="cenas-${v}" value="${v}"${sel.includes(v)?' checked':''}><span><div>${esc(t)}<em>${esc(sub)}</em></div></span></label>`).join('')}</div><div class="err" id="err"></div>`;
+ }else if(s.t==='consent'){
+  html=`${kick()}<h2>${esc(s.q)}</h2><p class="help">Antes de seguir, só uma confirmação.</p><div class="opts"><label class="opt"><input type="checkbox" id="f-aut"${A.aut?' checked':''}><span><div style="font-weight:400">${esc(s.v)}</div></span></label></div><div class="err" id="err"></div>`;
+ }else if(s.t==='send'){
+  html=`<div class="sec">${clock(6)}<h2>Pronto para enviar?</h2><p class="help">Obrigado por chegar até aqui${A.nome?', '+esc(A.nome.split(' ')[0]):''}. Se quiser revisar algo, use a seta para voltar. Suas respostas vão direto para o Luiz.</p><div class="err" id="err"></div></div>`;
+ }else if(s.t==='done'){
+  html=`<div class="done">${clock(12,64)}<h1>Recebido. Obrigado!</h1><p class="help">Sua história já está com o Luiz. Se ela entrar no livro, ele te mostra o trecho antes${A.email?' pelo e-mail que você deixou':''}.</p>
+  <div class="card"><b>Conhece alguém que vive isso?</b><p class="help" style="margin:4px 0 0">Mande este link. Cada história ajuda o livro a ficar mais real.</p><div class="share"><button id="cp">Copiar link</button><a href="${SITE}" target="_blank" rel="noopener">Conhecer o livro</a></div></div></div>`;
+ }
+ const app=$('app');
+ app.innerHTML=`<section class="screen on${dir<0?' back':''}">${html}</section>`;
+ bind(s);
+ // nav
+ $('bk').style.display=(pos<=0||s.t==='done')?'none':'';
+ const go=$('go');
+ go.disabled=false;
+ go.textContent=s.t==='intro'?(A.nome?'Continuar de onde parei':'Começar'):s.t==='sec'?'Vamos lá':s.t==='send'?'Enviar minhas respostas':s.t==='done'?'Fechar':'Próxima';
+ document.querySelector('nav').style.display=s.t==='done'?'none':'';
+ if(s.t==='long'||s.t==='text'||s.t==='email')updGo(s);
+ window.scrollTo(0,0);
+ const f1=app.querySelector('input[type=text],input[type=email],textarea');
+ if(f1&&matchMedia('(pointer:fine)').matches)f1.focus({preventScroll:true});
+ save();
+}
+
+function updGo(s){
+ const el=$('f-'+s.id);if(!el)return;
+ const empty=!el.value.trim();
+ $('go').textContent=empty&&!s.req?'Pular':'Próxima';
+}
+
+function bind(s){
+ const app=$('app');
+ if(s.t==='text'||s.t==='email'||s.t==='long'){
+  const el=$('f-'+s.id);
+  el.addEventListener('input',()=>{A[s.id]=el.value;save();updGo(s)});
+  if(s.t!=='long')el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();next()}});
+ }
+ if(s.t==='radio'){
+  app.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{A[s.id]=i.value;save();setTimeout(()=>{if(S[cur]===s)next()},280)}));
+ }
+ if(s.t==='check'||s.t==='pick'){
+  app.querySelectorAll('input[type=checkbox]').forEach(i=>i.addEventListener('change',()=>{
+   const key=s.t==='pick'?'cenas':s.id;
+   let ex=s.id==='usa'&&i.value==='Nenhum ainda';
+   A[key]=[...app.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);
+   if(s.id==='usa'){ // "Nenhum ainda" excludes the rest
+    if(ex&&i.checked)A.usa=['Nenhum ainda'];else if(i.checked)A.usa=A.usa.filter(v=>v!=='Nenhum ainda');
+    app.querySelectorAll('input').forEach(x=>x.checked=A.usa.includes(x.value));
+   }
+   const ot=$(s.id+'-ot');if(ot){ot.classList.toggle('on',A[key].includes('__other__'));if(i.value==='__other__'&&i.checked)ot.focus()}
+   save();
+  }));
+  const ot=$(s.id+'-ot');if(ot)ot.addEventListener('input',()=>{A[s.id+'_o']=ot.value;save()});
+ }
+ if(s.t==='consent')$('f-aut').addEventListener('change',e=>{A.aut=e.target.checked;save()});
+ if(s.t==='done'){
+  $('cp').addEventListener('click',async()=>{const u=SITE+'/historia/';try{await navigator.clipboard.writeText(u);toast('Link copiado')}catch(e){toast(u)}});
+ }
+}
+
+function valid(s){
+ const err=m=>{const e=$('err');if(e)e.textContent=m;return false};
+ if(s.t==='text'&&s.req&&!(A[s.id]||'').trim())return err('Escreva seu nome para continuar. Pode ser só o primeiro.');
+ if(s.t==='email'&&(A.email||'').trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(A.email.trim()))return err('Esse e-mail parece incompleto. Confira ou deixe em branco.');
+ if(s.t==='radio'&&s.req&&!A[s.id])return err('Escolha uma opção para continuar.');
+ if(s.t==='consent'&&!A.aut)return err('Para usar sua história, a autorização é necessária. Se preferir não autorizar, tudo bem: é só fechar a página.');
+ return true;
+}
+
+function next(){
+ const s=S[cur];
+ if(s.t==='send')return send();
+ if(s.t==='done')return;
+ if(!valid(s))return;
+ const f=flow(),i=f.indexOf(cur);
+ if(s.t==='pick'&&!(A.cenas||[]).length)toast('Tudo bem, você pode pular as cenas.');
+ cur=f[i+1];render(1);
+}
+function prev(){const f=flow(),i=f.indexOf(cur);if(i>0){cur=f[i-1];render(-1)}}
+
+async function send(){
+ if($('hp').value)return; // bot
+ const go=$('go');go.disabled=true;go.textContent='Enviando...';
+ const b=new URLSearchParams();
+ for(const s of S){
+  if(!s.e||!visible(s))continue;
+  const v=A[s.id];
+  if(s.t==='consent'){if(A.aut)b.append('entry.'+s.e,s.v);continue}
+  if(Array.isArray(v)){
+   v.forEach(x=>{if(x==='__other__'){b.append('entry.'+s.e,'__other_option__');b.append('entry.'+s.e+'.other_option_response',A[s.id+'_o']||'')}else b.append('entry.'+s.e,x)});
+  }else if(v&&String(v).trim())b.append('entry.'+s.e,String(v).trim());
+ }
+ b.append('fvv','1');b.append('pageHistory','0,1,2,3,4,5,6');
+ try{
+  if(LIVE)await fetch(POST_URL,{method:'POST',mode:'no-cors',body:b});
+  else await new Promise(r=>setTimeout(r,700));
+  sent=true;
+  try{localStorage.removeItem(KEY)}catch(e){}
+  cur=S.length-1;render(1);confetti();
+ }catch(e){
+  go.disabled=false;go.textContent='Tentar de novo';
+  const er=$('err');if(er)er.innerHTML='Não consegui enviar agora. Confira a internet e tente de novo. Suas respostas continuam guardadas neste aparelho. Se não der certo, use o <a href="'+FALLBACK+'" target="_blank" rel="noopener" style="color:#f3c14b">formulário simples</a>.';
+ }
+}
+
+function clock(n,sz=72){
+ const a=(n%12)*30;
+ return `<svg width="${sz}" height="${sz}" viewBox="0 0 72 72" aria-hidden="true" style="display:block;margin:0 auto 6px"><circle cx="36" cy="36" r="31" fill="#0c1526" stroke="#e0a21a" stroke-width="3"/>${Array.from({length:12},(_,k)=>`<path d="M36 8v${k%3?3:6}" stroke="${k%3?'#4a5d86':'#b9c2d6'}" stroke-width="2" transform="rotate(${k*30} 36 36)"/>`).join('')}<path d="M36 36V20" stroke="#eef1f7" stroke-width="3" stroke-linecap="round" transform="rotate(${a/12} 36 36)"/><path d="M36 36V13" stroke="#e0a21a" stroke-width="2.5" stroke-linecap="round" transform="rotate(${a} 36 36)"/><circle cx="36" cy="36" r="3.5" fill="#e0a21a"/></svg>`;
+}
+function lock(){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e0a21a" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
+
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const c=$('conf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const cols=['#e0a21a','#f3c14b','#eef1f7','#6d7ea3'];
+ const P=Array.from({length:110},()=>({x:c.width/2,y:c.height*.3,vx:(Math.random()-.5)*12,vy:-Math.random()*12-3,r:Math.random()*6+3,c:cols[Math.random()*4|0],a:Math.random()*6}));
+ let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<120)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+$('go').addEventListener('click',next);
+$('bk').addEventListener('click',prev);
+if(!LIVE)$('demo').hidden=false;
+if(!visible(S[cur])||S[cur].t==='done'||S[cur].t==='send')cur=0;
+render(1);
+}
+</script>
+</body>
+</html>
