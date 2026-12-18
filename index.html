@@ -26,6 +26,11 @@ a.pri{background:var(--amber);border-color:var(--amber);color:#14213d}
 a.pri small{color:#3b3216}
 a:hover{border-color:var(--amber)}
 a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.about{margin-top:34px;padding:22px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid #33456c;text-align:left;display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:start}
+.about img.ph{width:88px;height:88px;border-radius:50%;object-fit:cover;box-shadow:none}
+.about h2{font:400 22px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 6px}
+.about p{margin:0;font-size:16px;color:var(--mute)}
+@media(max-width:380px){.about{grid-template-columns:1fr;text-align:center}.about img.ph{margin:0 auto}}
 .foot{margin-top:28px;font-size:14px;color:var(--mute)}
 </style>
 </head>
@@ -41,6 +46,11 @@ a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 <a id="l-beta" target="_blank" rel="noopener">Quero ler antes e dar minha opinião<small>Vagas para leitura antecipada</small></a>
 <a id="l-fale" target="_blank" rel="noopener">Fale com o Luiz<small>WhatsApp</small></a>
 </div>
+<section class="about">
+<img class="ph" src="autor.jpg" alt="Foto de Luiz Carlos Marques Ongaratto" width="240" height="240">
+<div><h2>Sobre o autor</h2>
+<p>Luiz Carlos Marques Ongaratto é professor de economia e finanças desde 2010, mestre em Economia, sócio da Vertente Invest e diretor de riscos da Vertente Capital. Diagnosticado com TDAH em 2021, conhece na prática os desafios que o livro trata e escreveu a partir do que aprendeu: organizar o dinheiro exige método, e não força de vontade.</p></div>
+</section>
 <p class="foot">O método de 30 dias</p>
 </main>
 <script>
