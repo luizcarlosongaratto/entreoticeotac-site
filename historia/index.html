@@ -122,8 +122,11 @@ const TIP='<div class="mic">'+MIC+'<span>Prefere falar? Toque no microfone do te
 const S=[
  {t:'intro'},
  {t:'text',id:'nome',e:'1342820157',q:'Para começar, como você se chama?',h:'Só para o Luiz saber quem respondeu. Não vai para o livro sem a sua permissão.',req:1,ph:'Seu nome'},
- {t:'email',id:'email',e:'1581418832',q:'Quer receber o trecho antes de publicar?',h:'Deixe seu e-mail e o Luiz te mostra como a sua história ficou. É opcional.',ph:'voce@email.com'},
  {t:'radio',id:'aparecer',e:'1570397593',q:'Se a sua história for usada, como você prefere aparecer?',req:1,o:[['Com nome trocado','Ninguém vai saber que é você'],['Com meu primeiro nome','Do jeito que você contar'],['Só como dado geral, sem história','Suas respostas entram só nas contas e tendências']]},
+ {t:'email',id:'email',e:'1581418832',ph:'voce@email.com',
+  get req(){return usaHistoria()},
+  get q(){return usaHistoria()?'Para qual e-mail o Luiz manda o trecho?':'Quer deixar seu e-mail?'},
+  get h(){return usaHistoria()?'Se a sua história entrar no livro, você vê como ela ficou antes de publicar. Se preferir não deixar e-mail, volte e escolha “Só como dado geral”.':'É opcional. Suas respostas entram só nos dados gerais.'}},
  {t:'consent',id:'aut',e:'676061878',q:'Combinado?',v:'Autorizo o uso das minhas respostas no livro, adaptadas e sem dados que me identifiquem. Sei que o Luiz vai me mostrar o trecho antes de publicar e que posso desistir a qualquer momento.',req:1},
  {t:'sec',n:1,q:'Sobre você',h:'Quatro perguntas rápidas, só de tocar.'},
  {t:'radio',id:'idade',e:'99036816',q:'Qual é a sua idade?',two:1,o:['18 a 24','25 a 34','35 a 44','45 ou mais']},
@@ -167,6 +170,10 @@ const h=self.claude?.hot;
 if(h&&h.data&&h.data.a){A=h.data.a;cur=h.data.i||0}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({a:A,i:cur,sent}))}catch(e){}};
 h?.snapshot?.(()=>({a:A,i:cur}));
+
+// Quem aceita ter a história usada precisa deixar e-mail para ver o trecho antes.
+const usaHistoria=()=>!!A.aparecer&&A.aparecer!=='Só como dado geral, sem história';
+const emailOk=()=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((A.email||'').trim());
 
 const visible=s=>{
  if(s.pick)return (A.cenas||[]).includes(s.pick);
@@ -286,7 +293,8 @@ function bind(s){
 function valid(s){
  const err=m=>{const e=$('err');if(e)e.textContent=m;return false};
  if(s.t==='text'&&s.req&&!(A[s.id]||'').trim())return err('Escreva seu nome para continuar. Pode ser só o primeiro.');
- if(s.t==='email'&&(A.email||'').trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(A.email.trim()))return err('Esse e-mail parece incompleto. Confira ou deixe em branco.');
+ if(s.t==='email'&&s.req&&!(A.email||'').trim())return err('Deixe seu e-mail para o Luiz te mostrar o trecho antes de publicar.');
+ if(s.t==='email'&&(A.email||'').trim()&&!emailOk())return err(s.req?'Esse e-mail parece incompleto. Confira, por favor.':'Esse e-mail parece incompleto. Confira ou deixe em branco.');
  if(s.t==='radio'&&s.req&&!A[s.id])return err('Escolha uma opção para continuar.');
  if(s.t==='consent'&&!A.aut)return err('Para usar sua história, a autorização é necessária. Se preferir não autorizar, tudo bem: é só fechar a página.');
  return true;
@@ -347,6 +355,10 @@ $('go').addEventListener('click',next);
 $('bk').addEventListener('click',prev);
 if(!LIVE)$('demo').hidden=false;
 if(!visible(S[cur])||S[cur].t==='done'||S[cur].t==='send')cur=0;
+// Respostas guardadas antes desta regra: volta para a pergunta que falta.
+const passo=id=>S.findIndex(s=>s.id===id);
+if(cur>passo('aparecer')&&!A.aparecer)cur=passo('aparecer');
+else if(cur>passo('email')&&usaHistoria()&&!emailOk())cur=passo('email');
 render(1);
 }
 </script>
