@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de espera do livro</title>
+<meta name="description" content="Entre na lista de espera do livro Entre o Tic e o Tac e receba o aviso do lançamento.">
+<meta property="og:title" content="Entre o Tic e o Tac, lista de espera">
+<meta property="og:description" content="Receba o aviso do lançamento por e-mail.">
+<meta property="og:image" content="https://entreoticeotac.com.br/capa.jpg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14213d;--deep:#0c1526;--line:#6d7ea3;--ink:#eef1f7;--mute:#b9c2d6;--amber:#e0a21a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,#1d2f55 0%,var(--bg) 45%,var(--deep) 100%);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+main{max-width:920px;margin:0 auto;padding:28px 18px 40px;display:grid;gap:28px;justify-items:center}
+.capa{width:min(190px,50vw);height:auto;border-radius:6px;box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.box{width:100%;max-width:460px}
+h1{font:400 clamp(32px,8.6vw,42px)/1.08 "DM Serif Display",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 18px;color:var(--mute)}
+label{display:block;font-weight:600;margin:0 0 6px}
+input[type=text],input[type=email]{width:100%;font:inherit;font-size:18px;color:var(--ink);background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;margin:0 0 16px}
+input[aria-invalid=true]{border-color:#ff9b7a}
+.ck{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:2px 0 18px;min-height:44px;cursor:pointer}
+.ck input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--amber)}
+button{width:100%;min-height:56px;font:inherit;font-weight:700;font-size:18px;border:0;border-radius:16px;background:var(--amber);color:#14213d;cursor:pointer}
+button:disabled{opacity:.6}
+:is(button,input,a):focus-visible{outline:3px solid #f3c14b;outline-offset:3px}
+.err{color:#ff9b7a;margin:0 0 12px}
+.err:empty{display:none}
+.note{font-size:15px;margin:14px 0 0}
+a{color:#f3c14b}
+.hp{position:absolute;left:-9999px}
+.demo{background:#4b2a10;color:#ffd79a;text-align:center;font-size:15px;padding:8px 16px}
+@media(min-width:800px){main{grid-template-columns:320px minmax(0,1fr);align-items:center;gap:56px;padding-top:72px}.capa{width:320px}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Prévia para aprovação. Nada é enviado.</div>
+<main>
+<img class="capa" src="capa.jpg" alt="Capa do livro Entre o Tic e o Tac, de Luiz Carlos Marques Ongaratto" width="360" height="513">
+<div class="box">
+<div id="form-box">
+<h1>Saiba quando o livro for lançado</h1>
+<p>Entre o Tic e o Tac é um método de 30 dias para quem sente que o dinheiro escapa, com ou sem diagnóstico de TDAH. Deixe seu e-mail e receba o aviso do lançamento.</p>
+<form id="f" novalidate>
+<label for="nome">Seu nome</label>
+<input type="text" id="nome" autocomplete="given-name" maxlength="80">
+<label for="email">Seu e-mail</label>
+<input type="email" id="email" autocomplete="email" maxlength="120">
+<label class="ck" for="antes"><input type="checkbox" id="antes"><span>Também quero ler antes do lançamento e dar minha opinião</span></label>
+<input class="hp" type="text" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="err" id="err" role="alert"></div>
+<button id="go">Quero ser avisado</button>
+</form>
+<p class="note">Seu e-mail será usado só para avisos sobre o livro. Para sair da lista, basta responder a qualquer aviso.</p>
+<noscript><p>Para entrar na lista, use o <a href="https://docs.google.com/forms/d/e/1FAIpQLSecmMfjyMfnoXuGt_t1LxY48UjyY2ziDoK55cCEZKmm63Alfg/viewform">formulário simples</a>.</p></noscript>
+</div>
+<div id="ok" hidden tabindex="-1">
+<h1>Pronto, você está na lista</h1>
+<p>O aviso chega por e-mail quando o livro for lançado. Conhece alguém que também sente que o dinheiro escapa? Mande esta página.</p>
+<button id="cp" type="button">Copiar o link</button>
+<p class="note"><a href="https://entreoticeotac.com.br/">Conhecer o livro e o autor</a></p>
+</div>
+</div>
+</main>
+<script>
+{
+// Usa o formulário "Fale com o autor", que já tem a opção de aviso do lançamento.
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSecmMfjyMfnoXuGt_t1LxY48UjyY2ziDoK55cCEZKmm63Alfg/';
+const LIVE=/(^|\.)entreoticeotac\.com\.br$/.test(location.hostname);
+const $=i=>document.getElementById(i);
+if(!LIVE)$('demo').hidden=false;
+const falha=(m,campo)=>{$('err').textContent=m;if(campo){campo.setAttribute('aria-invalid','true');campo.focus()}};
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const nome=$('nome').value.trim(),email=$('email').value.trim();
+ $('err').textContent='';
+ for(const i of ['nome','email'])$(i).removeAttribute('aria-invalid');
+ if($('site').value)return; // robô
+ if(!nome)return falha('Escreva seu nome. Pode ser só o primeiro.',$('nome'));
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return falha('Confira o e-mail. Ele parece incompleto.',$('email'));
+ const b=new URLSearchParams({'entry.1045277519':nome,'entry.1079972388':email,'entry.2098435262':'Veio da lista de espera do site',fvv:'1',pageHistory:'0'});
+ b.append('entry.1501629059','Ser avisado do lançamento');
+ if($('antes').checked)b.append('entry.1501629059','Ler o livro antes do lançamento e dar minha opinião');
+ $('go').disabled=true;$('go').textContent='Enviando...';
+ try{
+  if(LIVE)await fetch(FORM+'formResponse',{method:'POST',mode:'no-cors',body:b});
+  else console.log('previa',b.toString());
+  $('f').reset();$('form-box').hidden=true;$('ok').hidden=false;$('ok').focus();scrollTo(0,0);
+ }catch(x){
+  falha('Não consegui enviar. Confira a internet e tente de novo, ou use o ');
+  const a=document.createElement('a');a.href=FORM+'viewform';a.target='_blank';a.rel='noopener';a.textContent='formulário simples';
+  $('err').append(a,'.');
+ }
+ $('go').disabled=false;$('go').textContent='Quero ser avisado';
+});
+$('cp').addEventListener('click',async()=>{
+ const u='https://entreoticeotac.com.br/lista/';
+ try{await navigator.clipboard.writeText(u);$('cp').textContent='Link copiado'}catch(x){$('cp').textContent=u}
+});
+// Mantém o que a pessoa digitou se a prévia for atualizada.
+const h=self.claude?.hot;
+h?.snapshot?.(()=>({n:$('nome').value,e:$('email').value,a:$('antes').checked}));
+if(h?.data){$('nome').value=h.data.n||'';$('email').value=h.data.e||'';$('antes').checked=!!h.data.a}
+}
+</script>
+</body>
+</html>
