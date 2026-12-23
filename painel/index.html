@@ -22,6 +22,7 @@ button{cursor:pointer}
 .bar b{color:var(--amber)}
 .bar button{background:none;border:0;color:#c8d5db;min-height:44px;padding:0 4px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 #watch{display:block;width:min(74vw,290px);margin:0 auto}
+.day #watch{width:min(42vw,170px)}.day #top{padding-bottom:16px}
 #watch .p{opacity:0}
 #watch .p.on{opacity:1}
 #watch .g{transition:opacity .4s}
@@ -101,6 +102,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--navy);color:#fff;border:2px solid var(--amber);border-radius:12px;padding:12px 16px;width:max-content;max-width:90vw;transition:.25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(min-width:900px){
+ .day #watch{width:min(32vw,380px)}
  body{display:grid;grid-template-columns:minmax(360px,42%) minmax(0,1fr)}
  #top{position:sticky;top:0;height:100vh;overflow:auto}#watch{width:min(32vw,380px)}
  .wrap{margin-inline:auto;padding-inline:28px;width:100%}main{padding-top:48px}
@@ -110,7 +112,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
 </head>
 <body>
 <header id="top"><div class="wrap">
-<div class="bar"><span>Entre o Tic e o <b>Tac</b></span><button id="set" type="button">Ajustes</button></div>
+<div class="bar"><span>Entre o Tic e o <b>Tac</b></span><button id="set" type="button">Avisos</button></div>
 <svg id="watch" viewBox="0 0 300 300" role="img" aria-labelledby="count">
 <defs>
 <linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f3f1"/><stop offset=".45" stop-color="#a9b2b5"/><stop offset="1" stop-color="#66757c"/></linearGradient>
@@ -234,7 +236,7 @@ const connect=async first=>{
    if(sn.metadata?.fromCache)return;
    const was=ready,ch=sn.exists&&merge(sn.data());ready=true;clearTimeout(late);
    if(!was){status('ok');if(!first()&&ch)show(view,{stay:1});if((S.at||0)>(sn.exists?sn.data().at||0:0)){dirty=true;push()}}
-   else if(ch&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))show(S.start?view:{k:'setup'},{stay:1});
+   else if(ch&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))S.start?show(view,{stay:1}):home();
   },()=>{clearTimeout(late);first();ready=false;status('bad')});
  }catch{clearTimeout(late);first();status('bad')}
 };
@@ -255,8 +257,7 @@ const D=n=>{const d=S.days[n]??={};d.f??={};return d};
 const done=n=>!!S.days[n]?.done;
 const got=()=>[1,2,3,4,5,6,7].filter(done).length;
 const cur=()=>[1,2,3,4,5,6,7].find(n=>!done(n))||7;
-// Quem pula um dia não fica devendo: as datas que faltam só contam os passos ainda não feitos.
-const plan=()=>[1,2,3,4,5,6,7].filter(n=>!done(n)).map((n,i)=>({n,d:add(S.start,i)}));
+const last=()=>[1,2,3,4,5,6,7].map(n=>S.days[n]?.done||'').sort().pop();
 const doneToday=()=>[1,2,3,4,5,6,7].filter(n=>S.days[n]?.done===today()).length;
 
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500)};
@@ -272,55 +273,49 @@ const drawTop=fresh=>{
  document.querySelectorAll('#watch .g').forEach(e=>e.classList.toggle('off',done(+e.dataset.g)));
  hands();const g=got();
  $('#count').textContent=g===0?'Seu relógio ganha uma peça por dia feito':g===7?'As 7 peças da semana estão no lugar':`${g} de 7 peças no lugar`;
- $('#days').innerHTML=[1,2,3,4,5,6,7].map(n=>`<button type="button" data-a="go" data-n="${n}" class="${done(n)?'done':''}" aria-current="${view.k!=='setup'&&view.k!=='cal'&&view.n===n}" aria-label="Dia ${n}, ${esc(DAYS[n].t)}${done(n)?', feito':''}">${done(n)?'✓':n}</button>`).join('');
- $('#days').hidden=!S.start;$('#set').hidden=!S.start||view.k==='setup';
+ $('#days').innerHTML=[1,2,3,4,5,6,7].map(n=>`<button type="button" data-a="go" data-n="${n}" class="${done(n)?'done':''}" aria-current="${(view.k==='day'||view.k==='done')&&view.n===n}" aria-label="Dia ${n}, ${esc(DAYS[n].t)}${done(n)?', feito':''}">${done(n)?'✓':n}</button>`).join('');
+ $('#days').hidden=!S.start;$('#set').hidden=!S.start||view.k==='avisos';document.body.classList.toggle('day',view.k==='day');
 };
 
-/* Começo e agenda */
+/* Começo e avisos */
 const nextMon=()=>{const w=new Date().getDay();return add(today(),((8-w)%7)||7)};
 const radio=(name,v,sel,t,s,c='')=>`<label class="opt ${c}"><input type="radio" id="${name}-${esc(v)}" name="${name}" value="${esc(v)}" ${sel?'checked':''}><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span></label>`;
-let draft;
-const vSetup=()=>{
- draft??={d:S.start&&S.start>today()?S.start:add(today(),1),h:S.time||'20:00'};
- const ds=[[today(),'Hoje'],[add(today(),1),'Amanhã']];if(!ds.some(x=>x[0]===nextMon()))ds.push([nextMon(),'Segunda']);
- const hs=[['08:00','De manhã','8h'],['12:30','No almoço','12h30'],['20:00','À noite','20h']];
- const od=draft.od||!ds.some(x=>x[0]===draft.d), oh=draft.oh||!hs.some(x=>x[0]===draft.h);
- return `<p class="kick">Semana 1, Torne visível</p><h1 tabindex="-1">${S.start?'Escolha as novas datas':'Quando você quer começar?'}</h1>
- <p>${/Instagram|FBAN|FBAV/.test(navigator.userAgent)?'<b>Antes de começar, abra esta página no navegador do celular.</b> Dentro deste aplicativo o seu progresso pode se perder.<br><br>':''}${S.start?'O que você já fez continua valendo. Só os dias que faltam mudam de data.':'São sete passos pequenos, um por dia. Em dia ruim, cada um cabe em 2 minutos.'}</p>
- <h2>Primeiro dia</h2><div class="chips">${ds.map(x=>radio('sd',x[0],!od&&draft.d===x[0],x[1],fmt(x[0]))).join('')}${radio('sd','x',od,'Outro dia','')}</div>
- ${od?`<label class="f">Escolha o dia<input type="date" id="od" min="${today()}" value="${draft.d}"></label>`:''}
- <h2>Horário do aviso</h2><div class="chips">${hs.map(x=>radio('sh',x[0],!oh&&draft.h===x[0],x[1],x[2])).join('')}${radio('sh','x',oh,'Outro horário','')}</div>
- ${oh?`<label class="f">Escolha o horário<input type="time" id="oh" value="${draft.h}"></label>`:''}
- <button class="btn" type="button" data-a="plan">Montar minha semana</button>
- ${S.start?'<button class="btn s" type="button" data-a="home">Deixar como está</button><h2>Continuar em outro lugar</h2><p>O progresso não passa sozinho de um navegador para outro, e alguns celulares apagam os dados de um site que fica dias sem uso. Este link traz as suas datas e peças de volta. Os valores que você anotou não vão nele.</p><button class="btn s" type="button" data-a="link">Copiar link do meu progresso</button><p style="margin-top:28px"><button class="txt" type="button" data-a="wipe">Apagar tudo e recomeçar</button></p>':`<p class="mute" style="margin-top:14px">${PREV?'Nesta prévia, o que você escrever fica em uma área privada da sua conta.':'O que você escrever fica só neste navegador, neste aparelho. Não há cadastro.'}</p>`}`;
-};
-const future=()=>plan().filter(x=>at(x.d,S.time)>new Date());
-const vCal=()=>{
- const p=plan(),f=future(),ag=S.agenda;
- const how=ag==='g'?`<a class="btn" id="gcal" href="${esc(gcal(f))}" target="_blank" rel="noopener">Abrir na agenda do Google</a>
- <p class="mute" style="margin-top:14px">Confira se ${f.length===1?'o dia está certo':`aparece a repetição por ${f.length} dias`} e toque em salvar.</p>
- ${f.length>1?`<details><summary>A repetição não apareceu?</summary><p class="mute">Salve um dia de cada vez.</p>${f.map(x=>`<a class="btn s" href="${esc(gcal([x],1))}" target="_blank" rel="noopener">Dia ${x.n}, ${fmt(x.d)}</a>`).join('')}</details>`:''}`
- :ag==='i'?`<button class="btn" type="button" data-a="ics">Baixar ${f.length===1?'o aviso':`os ${f.length} avisos`}</button><p class="mute" style="margin-top:14px">Abra o arquivo com a agenda que já vem no aparelho e adicione todos. Se você usa a agenda do Google, escolha a outra opção.</p>`:'';
- return `<p class="kick">Semana 1, Torne visível</p><h1 tabindex="-1">Sua semana está montada</h1>
- <div class="card"><ul class="list">${p.map(x=>`<li><time>${fmt(x.d)}</time><b>${esc(DAYS[x.n].t)}</b></li>`).join('')}</ul></div>
- ${f.length?`<h2>Receba o aviso às ${S.time.replace(':','h').replace('h00','h')}</h2><p style="margin-bottom:12px">Qual agenda você usa no celular?</p><div class="chips">${radio('ag','g',ag==='g','Google','No iPhone ou no Android')}${radio('ag','i',ag==='i','Do iPhone','A que já vem no aparelho')}</div>${how}${ag&&S.moved?'<p class="mute" style="margin-top:14px">Se já havia avisos antigos, apague-os da agenda.</p>':''}`:''}
- <button class="btn s" type="button" data-a="home">${p[0]?`Ir para o dia ${p[0].n}`:'Voltar'}</button>`;
-};
-const Z=d=>d.toISOString().replace(/[-:]|\.\d+/g,'');
+const vIntro=()=>{
+ const wait=S.start>today();
+ return `<h1 tabindex="-1">Sete passos, um por dia</h1>
+ ${/Instagram|FBAN|FBAV/.test(navigator.userAgent)?'<p class="note" style="margin:0 0 16px"><b>Abra esta página no navegador do celular.</b>Dentro deste aplicativo o seu progresso pode se perder.</p>':''}
+ <p>Cada passo feito põe uma peça no relógio. Em dia ruim, 2 minutos bastam.</p>
+ ${wait?`<p style="margin-top:12px"><b>Seu começo está marcado para ${long(S.start)}.</b></p>`:''}
+ <button class="btn" type="button" data-a="begin" style="margin-top:22px">Começar agora, em 5 minutos</button>
+ <button class="btn s" type="button" data-a="avisos">${wait?'Mudar o aviso':'Começar outro dia'}</button>
+ <p class="mute" style="margin-top:16px">${PREV?'Nesta prévia, o que você escrever fica em uma área privada da sua conta.':'O que você escrever fica só neste navegador. Não há cadastro.'}</p>`};
+
+/* Um aviso só, que se repete por 7 dias. No iPhone, a página de adicionar evento só abre com um arquivo que mora
+   no site, por isso eles já vêm prontos na pasta agenda/ (gerar-agenda.py), um por dia e horário, até LAST. */
+const LAST='2027-03-31', HORAS=[['08:00','8h'],['12:30','12h30'],['18:00','18h'],['20:00','20h']];
+const DEV=/android/i.test(navigator.userAgent)?'a':/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'i':'c';
+const aviso=()=>{let d=S.start>today()&&!got()?S.start:add(today(),got()||doneToday()?1:0);const h=HORAS.some(x=>x[0]===S.time)?S.time:'20:00';if(at(d,h)<=new Date())d=add(d,1);return {d,h}};
 const L=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
-const plus=(d,m)=>new Date(+d+m*6e4);
-const gcal=(f,one)=>{if(!f.length)return '#';const a=at(f[0].d,S.time);
- return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:one?`Dia ${f[0].n} de 30. ${DAYS[f[0].n].t}`:'Seu passo de hoje, Entre o Tic e o Tac',dates:L(a)+'/'+L(plus(a,15)),ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,details:`Abra o painel e escolha o tamanho da tarefa. Em dia ruim, 2 minutos bastam.\n${LINK}${one?'#dia-'+f[0].n:''}`,...(f.length>1&&{recur:`RRULE:FREQ=DAILY;COUNT=${f.length}`})})};
-const ics=f=>{
- const e=s=>s.replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n');
- const fold=l=>{let o='',k=0;for(const c of l){const b=new TextEncoder().encode(c).length;if(k+b>74){o+='\r\n ';k=1}o+=c;k+=b}return o};
- return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Entre o Tic e o Tac//Painel dos 30 dias//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH',
- ...f.flatMap(({n,d})=>{const a=at(d,S.time),x=DAYS[n];return ['BEGIN:VEVENT',`UID:${S.id}-dia-${n}@entreoticeotac.com.br`,`SEQUENCE:${S.seq||0}`,`DTSTAMP:${Z(new Date())}`,`DTSTART:${Z(a)}`,`DTEND:${Z(plus(a,15))}`,`SUMMARY:${e(`Dia ${n} de 30. ${x.t}`)}`,`DESCRIPTION:${e(`Comece assim. ${x.c}\nEm dia ruim, 2 minutos bastam.\n${LINK}#dia-${n}`)}`,`URL:${LINK}#dia-${n}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(x.t)}`,'TRIGGER:PT0S','END:VALARM','END:VEVENT']}),'END:VCALENDAR',''].map(fold).join('\r\n')};
-const saveIcs=async()=>{
- const data=new Blob([ics(future())],{type:'text/calendar;charset=utf-8'}),filename='semana-1.ics';
- if(window.claude?.use){try{const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename,data});toast('Arquivo salvo. Abra-o para pôr na agenda.')}catch{toast('O arquivo não foi salvo. Tente o outro botão.')}return}
- const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
-};
+const links=()=>{const {d,h}=aviso(),a=at(d,h);return {
+ file:d<=LAST?`${LINK}agenda/${d}-${h.replace(':','')}.ics`:'',
+ google:'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Seu passo de hoje',dates:L(a)+'/'+L(new Date(+a+9e5)),ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,details:'Abra o painel e escolha o tamanho da tarefa. Em dia ruim, 2 minutos bastam.\n'+LINK,recur:'RRULE:FREQ=DAILY;COUNT=7'})}};
+const bAviso=()=>{
+ const {d,h}=aviso(),l=links(),A=(u,t,c='btn')=>`<a class="${c}" data-a="asked" href="${esc(u)}" target="${PREV||u===l.google?'_blank':'_self'}" rel="noopener">${t}</a>`;
+ const rep='Se ele não vier repetido, toque em “Não se repete” e escolha “Todos os dias”.';
+ const f=DEV==='i'&&l.file;
+ return `<div class="chips" style="grid-template-columns:repeat(4,minmax(0,1fr))">${HORAS.map(x=>radio('sh',x[0],h===x[0],x[1],'')).join('')}</div>
+ ${f?A(l.file,'Pôr o aviso na agenda'):A(l.google,'Pôr o aviso na agenda')}
+ <p class="mute" style="margin-top:12px">Um aviso só, que se repete por 7 dias a partir de ${long(d)}. ${f?'Toque em adicionar na tela que abrir. O iPhone toca o aviso mesmo que você use outra agenda no dia a dia.':'Toque em salvar na tela que abrir. '+rep}</p>
+ ${l.file?`<details><summary>Não deu certo?</summary><p class="mute">${f?'Abra pela agenda do Google. '+rep:'Use o arquivo do aviso e abra com a sua agenda.'}</p>${f?A(l.google,'Abrir na agenda do Google','btn s'):A(l.file,'Baixar o aviso','btn s')}</details>`:''}`};
+const vAvisos=()=>{
+ const ds=[[today(),'Hoje'],[add(today(),1),'Amanhã']];if(!ds.some(x=>x[0]===nextMon()))ds.push([nextMon(),'Segunda']);
+ const sel=S.start>today()?S.start:today();
+ return `<h1 tabindex="-1">${got()?'O aviso de cada dia':'Quando você quer começar?'}</h1>
+ ${got()?'':`<div class="chips" style="grid-template-columns:repeat(${ds.length},minmax(0,1fr))">${ds.map(x=>radio('sd',x[0],sel===x[0],x[1],fmt(x[0],{day:'2-digit',month:'2-digit'}))).join('')}</div>`}
+ <h2>A que horas o celular chama você?</h2>${bAviso()}
+ ${S.asked?'<p class="mute" style="margin-top:10px">Se mudar o horário, apague o aviso antigo da agenda.</p>':''}
+ <button class="btn s" type="button" data-a="home" style="margin-top:20px">Voltar ao painel</button>
+ ${got()?`<h2>Continuar em outro lugar</h2><p>O progresso não passa sozinho de um navegador para outro, e alguns celulares apagam os dados de um site que fica dias sem uso. Este link traz as suas peças de volta. Os valores que você anotou não vão nele.</p><button class="btn s" type="button" data-a="link">Copiar link do meu progresso</button><p style="margin-top:24px"><button class="txt" type="button" data-a="wipe">Apagar tudo e recomeçar</button></p>`:''}`};
 
 /* Campos de cada dia */
 const T=(n,k,l,x='')=>`<input type="text" id="d${n}-${k}" data-k="${k}" aria-label="${esc(l)}" value="${esc(D(n).f[k])}" ${x}>`;
@@ -361,13 +356,13 @@ const calc=n=>{const f=D(n).f;
 /* Dia */
 const mins=n=>n===1?5:MODES[D(n).mode]?.[2];
 const vDay=n=>{
- const x=DAYS[n],d=D(n),m=d.mode,late=n===cur()&&!done(n)&&S.start&&plan()[0]?.d<today()&&got()>0;
+ const x=DAYS[n],d=D(n),m=d.mode,late=n===cur()&&!done(n)&&got()>0&&last()<add(today(),-1);
  const step1=n===1?'Marque como você está agora':'Marque sua corda e veja a sua tarefa';
  const timer=`<div class="start"><p><small>Se ajudar, use o tempo</small><span id="clock"></span></p><button class="btn" type="button" data-a="timer" id="tb"></button></div>`;
  return `<p class="kick">Semana 1, Torne visível</p><h1 tabindex="-1"><i>${pad(n)}</i>${x.t}</h1>
  ${late&&m==null?`<div class="note" style="margin:0 0 18px"><b>Sua corda parou? Acontece.</b>Nenhuma peça se perdeu.<button class="btn" type="button" data-a="reserve">Retomar em 2 minutos</button></div>`:''}
  <p class="lead"><b${n===7?' class="quote"':''}>${x.b}</b><span>${x.r}</span></p>
- <h2>${step1}</h2>${MODES.map((k,i)=>`<label class="opt ${k[0]}"><input type="radio" name="mode" id="mode-${i}" value="${i}" ${m===i?'checked':''}><span>${n>1?`<em>${k[2]} min</em>`:''}<b>${k[1]}</b>${n===1?k[3]:x.m[i]}</span></label>`).join('')}
+ <h2>${m!=null&&n>1&&!view.all?'Sua tarefa de hoje':step1}</h2>${MODES.map((k,i)=>`<label class="opt ${k[0]}"><input type="radio" name="mode" id="mode-${i}" value="${i}" ${m===i?'checked':''}><span>${n>1?`<em>${k[2]} min</em>`:''}<b>${k[1]}</b>${n===1?k[3]:x.m[i]}</span></label>`).filter((_,i)=>n===1||m==null||view.all||m===i).join('')}${n>1&&m!=null&&!view.all?'<button class="txt" type="button" data-a="all">Mudar minha corda</button>':''}
  ${n===1?`<h2>Complete as duas frases</h2><div class="card"><label class="f">Sei que estou com a corda cheia quando<textarea id="d1-c" data-k="c">${esc(d.f.c)}</textarea></label></div><div class="card"><label class="f">Sei que estou na Reserva quando<textarea id="d1-r" data-k="r">${esc(d.f.r)}</textarea></label></div><h2>Ligue o aviso de cada compra</h2><div class="card">${C(1,'aviso','Liguei o aviso no app do banco.')}</div>${timer}`
  :m==null?'<p class="mute" style="margin-top:16px">As três versões dão a mesma peça do relógio.</p>'
  :`<h2>Comece assim</h2><p>${x.c}${x.fa?` Faça com ${x.fa}.`:''}</p>${timer}${m===2&&n===2&&!D(2).f.g0?'':`<h2>${m===2&&n===4?'Anote':x.h}</h2>`}${W[n](m)}`}
@@ -375,14 +370,13 @@ const vDay=n=>{
  ${n===1||m!=null?(done(n)?`<button class="btn s" type="button" data-a="home">Pronto, voltar</button><p><button class="txt" type="button" data-a="undo">Desmarcar este dia</button></p>`:`<button class="btn" type="button" data-a="done" style="margin-top:26px">Feito. O dia conta.</button>`):''}`;
 };
 const vDone=n=>{
- const x=DAYS[n],nx=cur(),all=got()===7,two=doneToday()>=2,p=plan()[0];
+ const x=DAYS[n],nx=cur(),all=got()===7,two=doneToday()>=2;
  return `<p class="kick">Dia ${n} feito</p><h1 tabindex="-1">${all?'A frente do relógio está pronta':n===4||n===5||n===6?'Você ganhou o '+x.p.toLowerCase():n===2?'Você ganhou o mostrador':n===3?'Você ganhou os marcadores':'Você ganhou a '+x.p.toLowerCase()}</h1>
  <p>${all&&n!==7?'As sete peças estão no lugar e ele começou a andar.':x.pl}</p>
- ${n===1?'<div class="note">A partir de amanhã, a sua corda escolhe o tamanho da tarefa.</div>':x.fe?`<div class="note"><b>Feche com ${x.fe}.</b></div>`:''}
+ ${n===1?'<p style="margin-top:8px">A partir de amanhã, a sua corda escolhe o tamanho da tarefa.</p>':x.fe?`<div class="note"><b>Feche com ${x.fe}.</b></div>`:''}
  ${all?`<p style="margin-top:18px">Há uma semana, o seu dinheiro era uma sensação. Hoje ele tem nomes, tamanhos e lugares.</p><button class="btn s" type="button" data-a="go" data-n="7">Ver o resumo da semana</button>`
- :`<h2>Próximo passo, dia ${nx}</h2><p><b>${DAYS[nx].t}</b><br>${two?'Dois passos hoje já bastam. O resto espera por você amanhã.':`Marcado para ${long(p.d<=today()?add(today(),1):p.d)}. Pode esperar até lá.`}</p>${two?'':`<button class="btn s" type="button" data-a="go" data-n="${nx}">Fazer mais um agora</button>`}`}
- ${all?'':`<p style="margin-top:8px"><button class="txt" type="button" data-a="go" data-n="${n}">Rever o dia ${n}</button></p>`}
- <p><button class="txt" type="button" data-a="link">Copiar link do meu progresso</button></p>`;
+ :`${S.asked?'':`<h2>Quer um aviso amanhã?</h2>${bAviso()}`}<h2>Próximo passo, dia ${nx}</h2><p><b>${DAYS[nx].t}</b><br>${two?'Dois passos hoje já bastam. O resto espera por você amanhã.':'Ele espera por você amanhã.'}</p>${two?'':`<button class="btn s" type="button" data-a="go" data-n="${nx}">Fazer mais um agora</button>`}`}
+ ${all?'':`<p style="margin-top:8px"><button class="txt" type="button" data-a="go" data-n="${n}">Rever o dia ${n}</button></p>`}`;
 };
 
 /* Cronômetro */
@@ -399,26 +393,30 @@ setInterval(tick,500);
 
 /* Navegação */
 const show=(v,o={})=>{view=v;
- app.innerHTML=v.k==='setup'?vSetup():v.k==='cal'?vCal():v.k==='done'?vDone(v.n):vDay(v.n);
+ app.innerHTML=v.k==='intro'?vIntro():v.k==='avisos'?vAvisos():v.k==='done'?vDone(v.n):vDay(v.n);
  drawTop(o.fresh);if(v.k==='day'){calc(v.n);tick()}
  if(o.stay)return;
  try{history.replaceState(null,'',v.k==='day'?'#dia-'+v.n:location.pathname+location.search)}catch{}
  if(o.top)scrollTo(0,0);else{const y=innerWidth>=900?0:$('main').getBoundingClientRect().top+scrollY-8;scrollTo(0,y)}
  $('h1').focus({preventScroll:true});
 };
-const home=o=>{if(!S.start)return show({k:'setup'},{top:1});const n=cur(),l=[7,6,5,4,3,2,1].find(i=>S.days[i]?.done===today());
+const home=o=>{if(!got()&&(!S.start||S.start>today()))return show({k:'intro'},{top:1});const n=cur(),l=[7,6,5,4,3,2,1].find(i=>S.days[i]?.done===today());
  show(got()===7?{k:'done',n:7}:l?{k:'done',n:l}:{k:'day',n},{top:1,...o})};
-const fromHash=()=>{if(resume(location.hash)){home();return toast('Seu progresso voltou.')}const m=/^#dia-([1-7])$/.exec(location.hash);if(!S.start)return home();m?show({k:'day',n:+m[1]},{top:1}):home()};
+const fromHash=()=>{if(resume(location.hash)){home();return toast('Seu progresso voltou.')}const m=/^#dia-([1-7])$/.exec(location.hash);if(!S.start)return home();m&&(got()||S.start<=today())?show({k:'day',n:+m[1]},{top:1}):home()};
 addEventListener('hashchange',fromHash);
-$('#set').onclick=()=>{draft=null;show({k:'setup'})};
+$('#set').onclick=()=>show({k:'avisos'});
+const begin=d=>{S.id??=Math.random().toString(36).slice(2,10);S.start=d;S.time??='20:00';delete S.wiped;navigator.storage?.persist?.().catch(()=>{})};
 let wipe=0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=view.n;
  if(a==='go')show({k:'day',n:+b.dataset.n});
  if(a==='home')home();
- if(a==='plan'){if(!draft.d||!draft.h||draft.d<today())return toast('Escolha um dia e um horário para começar.');S.moved=!!S.start;S.seq=S.start?(S.seq||0)+1:0;S.id??=Math.random().toString(36).slice(2,10);S.start=draft.d;S.time=draft.h;draft=null;delete S.wiped;navigator.storage?.persist?.().catch(()=>{});save(1);show({k:'cal'})}
- if(a==='ics')saveIcs();if(a==='link')copyLink(b);
- if(a==='wipe'){if(!wipe){wipe=1;b.textContent='Toque de novo para apagar peças e anotações';setTimeout(()=>{wipe=0;if(b.isConnected)b.textContent='Apagar tudo e recomeçar'},5000)}else{wipe=0;S={days:{},wiped:true};draft=null;save(1);home()}}
- if(a==='reserve'){D(n).mode=n===1?2:2;save();show(view,{stay:1});$('.start')?.scrollIntoView({block:'center'})}
+ if(a==='begin'){begin(today());save(1);show({k:'day',n:1})}
+ if(a==='avisos')show({k:'avisos'});
+ if(a==='all')show({...view,all:1},{stay:1});
+ if(a==='asked'){if(!S.start)begin(aviso().d);S.asked=today();save(1)}
+ if(a==='link')copyLink(b);
+ if(a==='wipe'){if(!wipe){wipe=1;b.textContent='Toque de novo para apagar peças e anotações';setTimeout(()=>{wipe=0;if(b.isConnected)b.textContent='Apagar tudo e recomeçar'},5000)}else{wipe=0;S={days:{},wiped:true};save(1);home()}}
+ if(a==='reserve'){D(n).mode=2;save();show({k:'day',n},{stay:1});$('.start')?.scrollIntoView({block:'center'})}
  if(a==='more'){D(5).f.rows=Math.min(20,+b.dataset.c+1);save();show(view,{stay:1})}
  if(a==='done'){D(n).done=today();if(S.timer?.n===n)S.timer=null;save(1);show({k:'done',n},{top:1,fresh:n})}
  if(a==='undo'){delete D(n).done;save();show(view)}
@@ -430,15 +428,12 @@ const onField=e=>{const t=e.target;
 };
 document.addEventListener('input',onField);
 document.addEventListener('change',e=>{const t=e.target;
- if(t.name==='mode'){D(view.n).mode=+t.value;if(view.n===6&&+t.value===2)D(6).f.chute??=50;if(S.timer?.n===view.n)S.timer=null;save();show(view,{stay:1});$('#mode-'+t.value).focus({preventScroll:true})}
- if(t.name==='ag'){S.agenda=t.value;save();show(view,{stay:1});$('#ag-'+t.value).focus({preventScroll:true})}
- if(t.name==='sd'){draft.od=t.value==='x';if(!draft.od)draft.d=t.value;show(view,{stay:1})}
- if(t.name==='sh'){draft.oh=t.value==='x';if(!draft.oh)draft.h=t.value;show(view,{stay:1})}
- if(t.id==='od')draft.d=t.value;if(t.id==='oh')draft.h=t.value;
+ if(t.name==='mode'){D(view.n).mode=+t.value;if(view.n===6&&+t.value===2)D(6).f.chute??=50;if(S.timer?.n===view.n)S.timer=null;save();show({k:'day',n:view.n},{stay:1});$('#mode-'+t.value).focus({preventScroll:true})}
+ if(t.name==='sd'||t.name==='sh'){if(!S.start)begin(today());if(t.name==='sd')S.start=t.value;else S.time=t.value;save();show(view,{stay:1});document.getElementById(t.id)?.focus({preventScroll:true})}
 });
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({S,view,draft:draft??null}));
-const boot=d=>{const k=d?.S||read();if(k?.days)S=k;draft=d?.draft||undefined;
+hot?.snapshot?.(()=>({S,view}));
+const boot=d=>{const k=d?.S||read();if(k?.days)S=k;
  let went=false;const first=()=>{if(went)return false;went=true;d?.view&&S.start?show(d.view,{stay:1}):fromHash();return true};
  if(!PREV){first();if(S.start)status('ok');try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch{status('bad')}return}
  if(S.start)first();else{drawTop();app.innerHTML='<p>Buscando o seu progresso…</p>'}

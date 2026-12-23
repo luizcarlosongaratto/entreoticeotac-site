@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Entre o Tic e o Tac//Painel dos 30 dias//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:painel-20270319-1800@entreoticeotac.com.br
+DTSTAMP:20270319T000000Z
+DTSTART:20270319T180000
+DURATION:PT15M
+RRULE:FREQ=DAILY;COUNT=7
+SUMMARY:Seu passo de hoje
+DESCRIPTION:Abra o painel e escolha o tamanho da tarefa.\n
+ https://entreoticeotac.com.br/painel/
+URL:https://entreoticeotac.com.br/painel/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Seu passo de hoje
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR
