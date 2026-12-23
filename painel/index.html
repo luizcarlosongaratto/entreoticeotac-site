@@ -60,8 +60,8 @@ h3{font-size:16px;margin:18px 0 6px}
 .chips .opt span{min-height:52px;display:flex;flex-direction:column;justify-content:center;padding:8px 12px;height:100%}
 .chips small{font-size:14px;opacity:.8}
 label.f{display:block;font-weight:600;margin-top:14px}
-label.f:first-child{margin-top:0}
-input[type=text],input[type=date],input[type=time],textarea{width:100%;background:#fff;border:1.5px solid #9aa6ab;border-radius:10px;min-height:46px;padding:9px 11px;font-size:16px;font-weight:400}
+label.f:first-child{margin-top:0}label.f input{margin-top:4px}
+input[type=text],input[type=date],input[type=time],textarea{-webkit-appearance:none;appearance:none;width:100%;background:#fff;border:1.5px solid #9aa6ab;border-radius:10px;min-height:46px;padding:9px 11px;font-size:16px;font-weight:400}
 textarea{min-height:76px;resize:vertical;display:block;margin-top:6px}
 .ck{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 0;cursor:pointer}
 .ck input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--teal)}
@@ -278,8 +278,6 @@ const drawTop=fresh=>{
 };
 
 /* Começo e avisos */
-const nextMon=()=>{const w=new Date().getDay();return add(today(),((8-w)%7)||7)};
-const radio=(name,v,sel,t,s,c='')=>`<label class="opt ${c}"><input type="radio" id="${name}-${esc(v)}" name="${name}" value="${esc(v)}" ${sel?'checked':''}><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span></label>`;
 const vIntro=()=>{
  const wait=S.start>today();
  return `<h1 tabindex="-1">Sete passos, um por dia</h1>
@@ -287,35 +285,47 @@ const vIntro=()=>{
  <p>Cada passo feito põe uma peça no relógio. Em dia ruim, 2 minutos bastam.</p>
  ${wait?`<p style="margin-top:12px"><b>Seu começo está marcado para ${long(S.start)}.</b></p>`:''}
  <button class="btn" type="button" data-a="begin" style="margin-top:22px">Começar agora, em 5 minutos</button>
- <button class="btn s" type="button" data-a="avisos">${wait?'Mudar o aviso':'Começar outro dia'}</button>
+ <button class="btn s" type="button" data-a="avisos">${wait?'Mudar o dia':'Começar outro dia'}</button>
  <p class="mute" style="margin-top:16px">${PREV?'Nesta prévia, o que você escrever fica em uma área privada da sua conta.':'O que você escrever fica só neste navegador. Não há cadastro.'}</p>`};
 
-/* Um aviso só, que se repete por 7 dias. No iPhone, a página de adicionar evento só abre com um arquivo que mora
-   no site, por isso eles já vêm prontos na pasta agenda/ (gerar-agenda.py), um por dia e horário, até LAST. */
-const LAST='2027-03-31', HORAS=[['08:00','8h'],['12:30','12h30'],['18:00','18h'],['20:00','20h']];
-const DEV=/android/i.test(navigator.userAgent)?'a':/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'i':'c';
-const aviso=()=>{let d=S.start>today()&&!got()?S.start:add(today(),got()||doneToday()?1:0);const h=HORAS.some(x=>x[0]===S.time)?S.time:'20:00';if(at(d,h)<=new Date())d=add(d,1);return {d,h}};
+/* Um aviso por vez. Cada dia feito agenda o seguinte, no dia e no horário que o leitor quiser.
+   Sem repetição, porque a agenda do Google no iPhone a ignora. */
+const hh=h=>h.replace(':','h').replace('h00','h').replace(/^0/,'');
+let pick;
+const aviso=()=>{
+ if(!pick){const h=S.time||'20:00';let d=doneToday()||at(today(),h)<=new Date()?add(today(),1):today();
+  if(!got()&&S.start>today())d=S.start;else if(S.next?.n===cur()&&at(S.next.d,S.next.h)>new Date())return pick={d:S.next.d,h:S.next.h};
+  pick={d,h}}
+ return pick};
 const L=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
-const links=()=>{const {d,h}=aviso(),a=at(d,h);return {
- file:d<=LAST?`${LINK}agenda/${d}-${h.replace(':','')}.ics`:'',
- google:'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Seu passo de hoje',dates:L(a)+'/'+L(new Date(+a+9e5)),ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,details:'Abra o painel e escolha o tamanho da tarefa. Em dia ruim, 2 minutos bastam.\n'+LINK,recur:'RRULE:FREQ=DAILY;COUNT=7'})}};
+const evento=(k,{d,h})=>k==='volta'
+ ?{t:'Como está o seu relógio?',x:'Se a corda parou, nenhuma peça se perdeu. Dá para retomar em 2 minutos.\n'+LINK,a:at(add(d,7),h)}
+ :{t:`Dia ${cur()} de 30. ${DAYS[cur()].t}`,x:`Comece assim. ${DAYS[cur()].c}\nEm dia ruim, 2 minutos bastam.\n${LINK}#dia-${cur()}`,a:at(d,h)};
+const google=({t,x,a})=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:t,dates:L(a)+'/'+L(new Date(+a+9e5)),ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,details:x});
+const ics=({t,x,a})=>{
+ const e=s=>s.replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n');
+ const fold=l=>{let o='',k=0;for(const c of l){const b=new TextEncoder().encode(c).length;if(k+b>74){o+='\r\n ';k=1}o+=c;k+=b}return o};
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Entre o Tic e o Tac//Painel dos 30 dias//PT','METHOD:PUBLISH','BEGIN:VEVENT',`UID:${Date.now()}@entreoticeotac.com.br`,`DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}`,`DTSTART:${L(a)}`,`DTEND:${L(new Date(+a+9e5))}`,`SUMMARY:${e(t)}`,`DESCRIPTION:${e(x)}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(t)}`,'TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')};
+const saveIcs=async()=>{
+ const data=new Blob([ics(evento('dia',aviso()))],{type:'text/calendar;charset=utf-8'}),filename=`dia-${cur()}.ics`;
+ if(PREV){try{const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename,data})}catch{toast('O arquivo não foi salvo aqui.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+};
+const quando=(d,h)=>`${long(d)}, às ${hh(h)}`;
+// Só esta parte se redesenha ao mudar dia ou horário. Mexer nos campos fecharia o seletor do iPhone.
+const bBotao=()=>{const v=aviso(),n=cur();return v.d&&v.h&&at(v.d,v.h)>new Date()?`<a class="btn" data-a="asked" href="${esc(google(evento('dia',v)))}" target="_blank" rel="noopener">Agendar o dia ${n}</a>
+ <p class="mute" style="margin-top:12px">A agenda do Google abre com tudo preenchido. Toque em salvar.</p>
+ <details><summary>Uso outra agenda</summary><p class="mute">Baixe o aviso e abra o arquivo com a agenda do aparelho.</p><button class="btn s" type="button" data-a="ics">Baixar o aviso do dia ${n}</button></details>`:'<p class="note" style="margin-top:12px">Escolha um dia e um horário que ainda não passaram.</p>'};
 const bAviso=()=>{
- const {d,h}=aviso(),l=links(),A=(u,t,c='btn')=>`<a class="${c}" data-a="asked" href="${esc(u)}" target="${PREV||u===l.google?'_blank':'_self'}" rel="noopener">${t}</a>`;
- const rep='Se ele não vier repetido, toque em “Não se repete” e escolha “Todos os dias”.';
- const f=DEV==='i'&&l.file;
- return `<div class="chips" style="grid-template-columns:repeat(4,minmax(0,1fr))">${HORAS.map(x=>radio('sh',x[0],h===x[0],x[1],'')).join('')}</div>
- ${f?A(l.file,'Pôr o aviso na agenda'):A(l.google,'Pôr o aviso na agenda')}
- <p class="mute" style="margin-top:12px">Um aviso só, que se repete por 7 dias a partir de ${long(d)}. ${f?'Toque em adicionar na tela que abrir. O iPhone toca o aviso mesmo que você use outra agenda no dia a dia.':'Toque em salvar na tela que abrir. '+rep}</p>
- ${l.file?`<details><summary>Não deu certo?</summary><p class="mute">${f?'Abra pela agenda do Google. '+rep:'Use o arquivo do aviso e abra com a sua agenda.'}</p>${f?A(l.google,'Abrir na agenda do Google','btn s'):A(l.file,'Baixar o aviso','btn s')}</details>`:''}`};
-const vAvisos=()=>{
- const ds=[[today(),'Hoje'],[add(today(),1),'Amanhã']];if(!ds.some(x=>x[0]===nextMon()))ds.push([nextMon(),'Segunda']);
- const sel=S.start>today()?S.start:today();
- return `<h1 tabindex="-1">${got()?'O aviso de cada dia':'Quando você quer começar?'}</h1>
- ${got()?'':`<div class="chips" style="grid-template-columns:repeat(${ds.length},minmax(0,1fr))">${ds.map(x=>radio('sd',x[0],sel===x[0],x[1],fmt(x[0],{day:'2-digit',month:'2-digit'}))).join('')}</div>`}
- <h2>A que horas o celular chama você?</h2>${bAviso()}
- ${S.asked?'<p class="mute" style="margin-top:10px">Se mudar o horário, apague o aviso antigo da agenda.</p>':''}
+ const v=aviso(),n=cur(),set=S.next?.n===n&&at(S.next.d,S.next.h)>new Date()&&!view.again;
+ if(set)return `<div class="card"><b>Dia ${n}, ${quando(S.next.d,S.next.h)}</b><br>Confira se você salvou na agenda.<br><button class="txt" type="button" data-a="again">Mudar dia ou horário</button></div>
+ ${S.volta?'':`<p style="margin-top:18px">Quer uma rede de segurança? É um segundo aviso, sete dias depois, para o caso de a corda parar.</p><a class="btn s" data-a="volta" href="${esc(google(evento('volta',S.next)))}" target="_blank" rel="noopener">Pôr também o aviso de retomada</a>`}`;
+ return `<div class="row" style="grid-template-columns:minmax(0,3fr) minmax(0,2fr)"><label class="f">Dia<input type="date" id="ad" min="${today()}" value="${esc(v.d)}"></label><label class="f" style="margin:0">Horário<input type="time" id="ah" value="${esc(v.h)}"></label></div>
+ <div id="ag">${bBotao()}</div>`};
+const vAvisos=()=>`<h1 tabindex="-1">${got()===7?'Os sete passos estão feitos':got()?`Quando fazer o dia ${cur()}?`:'Quando você quer começar?'}</h1>
+ ${got()===7?'':(got()?`<p>${DAYS[cur()].t}. Escolha um horário que caiba no seu dia.</p>`:'')+bAviso()}
  <button class="btn s" type="button" data-a="home" style="margin-top:20px">Voltar ao painel</button>
- ${got()?`<h2>Continuar em outro lugar</h2><p>O progresso não passa sozinho de um navegador para outro, e alguns celulares apagam os dados de um site que fica dias sem uso. Este link traz as suas peças de volta. Os valores que você anotou não vão nele.</p><button class="btn s" type="button" data-a="link">Copiar link do meu progresso</button><p style="margin-top:24px"><button class="txt" type="button" data-a="wipe">Apagar tudo e recomeçar</button></p>`:''}`};
+ ${got()?`<h2>Continuar em outro lugar</h2><p>O progresso não passa sozinho de um navegador para outro, e alguns celulares apagam os dados de um site que fica dias sem uso. Este link traz as suas peças de volta. Os valores que você anotou não vão nele.</p><button class="btn s" type="button" data-a="link">Copiar link do meu progresso</button><p style="margin-top:24px"><button class="txt" type="button" data-a="wipe">Apagar tudo e recomeçar</button></p>`:''}`;
 
 /* Campos de cada dia */
 const T=(n,k,l,x='')=>`<input type="text" id="d${n}-${k}" data-k="${k}" aria-label="${esc(l)}" value="${esc(D(n).f[k])}" ${x}>`;
@@ -356,7 +366,7 @@ const calc=n=>{const f=D(n).f;
 /* Dia */
 const mins=n=>n===1?5:MODES[D(n).mode]?.[2];
 const vDay=n=>{
- const x=DAYS[n],d=D(n),m=d.mode,late=n===cur()&&!done(n)&&got()>0&&last()<add(today(),-1);
+ const x=DAYS[n],d=D(n),m=d.mode,late=n===cur()&&!done(n)&&got()>0&&last()<add(today(),-1)&&!(S.next?.n===n&&S.next.d>=today());
  const step1=n===1?'Marque como você está agora':'Marque sua corda e veja a sua tarefa';
  const timer=`<div class="start"><p><small>Se ajudar, use o tempo</small><span id="clock"></span></p><button class="btn" type="button" data-a="timer" id="tb"></button></div>`;
  return `<p class="kick">Semana 1, Torne visível</p><h1 tabindex="-1"><i>${pad(n)}</i>${x.t}</h1>
@@ -367,7 +377,8 @@ const vDay=n=>{
  :m==null?'<p class="mute" style="margin-top:16px">As três versões dão a mesma peça do relógio.</p>'
  :`<h2>Comece assim</h2><p>${x.c}${x.fa?` Faça com ${x.fa}.`:''}</p>${timer}${m===2&&n===2&&!D(2).f.g0?'':`<h2>${m===2&&n===4?'Anote':x.h}</h2>`}${W[n](m)}`}
  ${x.x&&m!=null?`<div class="note"><b>${x.x[0]}</b>${x.x[1]}</div>`:''}
- ${n===1||m!=null?(done(n)?`<button class="btn s" type="button" data-a="home">Pronto, voltar</button><p><button class="txt" type="button" data-a="undo">Desmarcar este dia</button></p>`:`<button class="btn" type="button" data-a="done" style="margin-top:26px">Feito. O dia conta.</button>`):''}`;
+ ${n===1||m!=null?(done(n)?`<button class="btn s" type="button" data-a="home">Pronto, voltar</button><p><button class="txt" type="button" data-a="undo">Desmarcar este dia</button></p>`:`<button class="btn" type="button" data-a="done" style="margin-top:26px">Feito. O dia conta.</button>`):''}
+ ${!done(n)&&got()&&n===cur()?'<p style="margin-top:10px"><button class="txt" type="button" data-a="avisos">Agora não dá. Agendar outro horário</button></p>':''}`;
 };
 const vDone=n=>{
  const x=DAYS[n],nx=cur(),all=got()===7,two=doneToday()>=2;
@@ -375,7 +386,7 @@ const vDone=n=>{
  <p>${all&&n!==7?'As sete peças estão no lugar e ele começou a andar.':x.pl}</p>
  ${n===1?'<p style="margin-top:8px">A partir de amanhã, a sua corda escolhe o tamanho da tarefa.</p>':x.fe?`<div class="note"><b>Feche com ${x.fe}.</b></div>`:''}
  ${all?`<p style="margin-top:18px">Há uma semana, o seu dinheiro era uma sensação. Hoje ele tem nomes, tamanhos e lugares.</p><button class="btn s" type="button" data-a="go" data-n="7">Ver o resumo da semana</button>`
- :`${S.asked?'':`<h2>Quer um aviso amanhã?</h2>${bAviso()}`}<h2>Próximo passo, dia ${nx}</h2><p><b>${DAYS[nx].t}</b><br>${two?'Dois passos hoje já bastam. O resto espera por você amanhã.':'Ele espera por você amanhã.'}</p>${two?'':`<button class="btn s" type="button" data-a="go" data-n="${nx}">Fazer mais um agora</button>`}`}
+ :`<h2>${two?'Dois passos hoje já bastam. Agende o próximo':'Agende o próximo passo'}</h2><p style="margin-bottom:12px"><b>Dia ${nx}, ${DAYS[nx].t}</b></p>${bAviso()}${two?'':`<p style="margin-top:8px"><button class="txt" type="button" data-a="go" data-n="${nx}">Fazer mais um agora</button></p>`}`}
  ${all?'':`<p style="margin-top:8px"><button class="txt" type="button" data-a="go" data-n="${n}">Rever o dia ${n}</button></p>`}`;
 };
 
@@ -392,7 +403,7 @@ const tick=()=>{
 setInterval(tick,500);
 
 /* Navegação */
-const show=(v,o={})=>{view=v;
+const show=(v,o={})=>{if(!o.stay)pick=null;view=v;
  app.innerHTML=v.k==='intro'?vIntro():v.k==='avisos'?vAvisos():v.k==='done'?vDone(v.n):vDay(v.n);
  drawTop(o.fresh);if(v.k==='day'){calc(v.n);tick()}
  if(o.stay)return;
@@ -413,7 +424,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='begin'){begin(today());save(1);show({k:'day',n:1})}
  if(a==='avisos')show({k:'avisos'});
  if(a==='all')show({...view,all:1},{stay:1});
- if(a==='asked'){if(!S.start)begin(aviso().d);S.asked=today();save(1)}
+ if(a==='again')show({...view,again:1},{stay:1});
+ if(a==='volta'){S.volta=1;save(1);setTimeout(()=>show(view,{stay:1}),300)}
+ if(a==='asked'||a==='ics'){const v=aviso();if(a==='ics')saveIcs();if(!got())begin(v.d);S.time=v.h;S.next={n:cur(),d:v.d,h:v.h};save(1);const w={...view,again:0};setTimeout(()=>{pick=null;show(w,{stay:1})},300)}
  if(a==='link')copyLink(b);
  if(a==='wipe'){if(!wipe){wipe=1;b.textContent='Toque de novo para apagar peças e anotações';setTimeout(()=>{wipe=0;if(b.isConnected)b.textContent='Apagar tudo e recomeçar'},5000)}else{wipe=0;S={days:{},wiped:true};save(1);home()}}
  if(a==='reserve'){D(n).mode=2;save();show({k:'day',n},{stay:1});$('.start')?.scrollIntoView({block:'center'})}
@@ -429,7 +442,7 @@ const onField=e=>{const t=e.target;
 document.addEventListener('input',onField);
 document.addEventListener('change',e=>{const t=e.target;
  if(t.name==='mode'){D(view.n).mode=+t.value;if(view.n===6&&+t.value===2)D(6).f.chute??=50;if(S.timer?.n===view.n)S.timer=null;save();show({k:'day',n:view.n},{stay:1});$('#mode-'+t.value).focus({preventScroll:true})}
- if(t.name==='sd'||t.name==='sh'){if(!S.start)begin(today());if(t.name==='sd')S.start=t.value;else S.time=t.value;save();show(view,{stay:1});document.getElementById(t.id)?.focus({preventScroll:true})}
+ if(t.id==='ad'||t.id==='ah'){aviso()[t.id==='ad'?'d':'h']=t.value;$('#ag').innerHTML=bBotao()}
 });
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S,view}));
